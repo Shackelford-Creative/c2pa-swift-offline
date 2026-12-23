@@ -20,7 +20,7 @@ let library: Target =
     : .binaryTarget(
         name: "C2PAC",
         url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.0/C2PAC.xcframework.zip",
-        checksum: "8a407fa92948e9e5061f7f1f8e0d9f03d436b4a048763a824ca9869389e457f7")
+        checksum: "7946f18a6c48f396fd102a944c997da1ec06a47e79a43fbc25b529cfdb74a693")
 
 let package = Package(
     name: "c2pa-swift-offline",
