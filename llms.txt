@@ -1,0 +1,29 @@
+# c2pa-offline
+
+> Network-free C2PA Content Credentials for iOS and iPadOS apps: a Swift package with the C2PA library (c2pa-rs) built from source without any HTTP or socket code, as C2PAC.xcframework, and a trimmed c2pa-swift wrapper (Swift module `C2PA`). Sign and read Content Credentials on the device with no network. MIT OR Apache-2.0. Independent; not an official C2PA, CAI or Adobe project.
+
+Install with Swift Package Manager: `https://github.com/Shackelford-Creative/c2pa-offline`, product `C2PA`, iOS 26.0 or later. Sign with `Builder(context:manifestJSON:)` and `builder.sign(format:source:destination:signer:)`, using a callback `Signer(algorithm:certificateChainPEM:tsa:sign:)` and `tsa: nil`. Read with `Reader(context:format:stream:)` and `reader.json()`. Use the offline settings in docs/USAGE.md section 1.
+
+## Docs
+
+- [README](README.md): what it is, install, quick start, versions
+- [Usage guide](docs/USAGE.md): settings, certificates, signing, reading, Secure Enclave, manifests, formats, data-hash signing, errors, shipping
+- [Network-free](docs/NETWORK-FREE.md): what is removed and how CI checks it
+- [Building](docs/BUILDING.md): build the XCFramework reproducibly; local builds; tests
+- [Advisories](docs/ADVISORIES.md): Rust security advisories and reviewed exceptions
+- [FAQ](docs/FAQ.md): common questions
+- [Wrapper changes](Sources/C2PA/UPSTREAM.md): every change from c2pa-swift 0.1.0
+
+## Code
+
+- [Package.swift](Package.swift): products, binary target URL and checksum
+- [Usage examples as tests](Tests/C2PAOfflineTests/UsageExamples.swift)
+- [Pinned build inputs](rust/versions.env)
+- [Crates compiled in](rust/CRATES.md)
+
+## Optional
+
+- [Updating](docs/UPDATING.md)
+- [Releasing](docs/RELEASING.md)
+- [Agent instructions](AGENTS.md)
+- [Changelog](CHANGELOG.md)
