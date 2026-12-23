@@ -21,8 +21,12 @@ version is built from.
    checksum in `Package.swift`, `CHANGELOG.md` and the README's table. Its `build` run builds the
    library, checks it and uploads the `C2PAC.xcframework` artifact; the checksum step proves the
    build equals the pin.
-2. After it merges, the maintainer downloads that artifact and publishes the release on the merge
-   commit:
+2. After it merges and the `build` run on the merge commit has passed, the release is published
+   from that run's artifact, only with the maintainer's approval for that version. Either start
+   the `release` workflow on `main` with the version (it refuses unless the artifact's SHA-256
+   equals `Package.swift`'s checksum, the version matches `rust/versions.env`, `Package.swift`'s
+   URL and `CHANGELOG.md`, and the tag doesn't exist yet; the release notes are the version's
+   `CHANGELOG.md` section), or do the same by hand:
 
    ```sh
    gh run download <run-id> -n C2PAC.xcframework
