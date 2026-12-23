@@ -6,8 +6,8 @@ yourself to check that the release is what this repository says it is, to try a 
 
 ## What is built
 
-- **Source:** c2pa-rs at the tag and commit in `rust/versions.env` (`c2pa-v0.92.9`, commit
-  `d003e35fa8be4c985c1fe7d92d39aab5896b1cdc`). The build stops if the tag doesn't resolve to that
+- **Source:** c2pa-rs at the tag and commit in `rust/versions.env` (`c2pa-v0.92.10`, commit
+  `a8df737e34b1f0dd7ff7d2ef1304ca873a05e239`). The build stops if the tag doesn't resolve to that
   commit.
 - **Features:** `c2pa-c-ffi` with `--no-default-features --features rust_native_crypto,file_io`,
   plus `rust/c2pa_c_ffi.patch` (NETWORK-FREE.md).

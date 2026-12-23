@@ -369,7 +369,8 @@ public final class C2PAContext: @unchecked Sendable {
             // that first check would leave a live signer with us, and it cannot fail for
             // the builder created above. So the signer is marked consumed before the call:
             // at worst it leaks, where freeing it could be a double free. Verified against
-            // c2pa-v0.92.0; c2pa-v0.92.9 changes only a doc comment in c2pa_c_ffi/src. Worth
+            // c2pa-v0.92.0; c2pa-v0.92.9 changes only a doc comment in c2pa_c_ffi/src, and
+            // c2pa-v0.92.10 nothing there. Worth
             // re-checking whenever C2PA_VERSION moves.
             if let signer {
                 _ = try guardNonNegative(

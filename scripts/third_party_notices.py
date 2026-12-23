@@ -1,6 +1,7 @@
 """Writes or checks rust/CRATES.md and THIRD-PARTY-LICENSES.txt for the built C2PA library.
 
 Usage: third_party_notices.py <repo-root> --c2pa-work <dir> --rust-sysroot <dir> [--write]
+                              [--skip-object-check]
 
   --c2pa-work <dir>        the folder scripts/build.sh used, after a build: the prepared c2pa-rs
                            checkout and its target/<target>/release/libc2pa_c.a. Fails if an
@@ -9,6 +10,8 @@ Usage: third_party_notices.py <repo-root> --c2pa-work <dir> --rust-sysroot <dir>
   --rust-sysroot <dir>     the pinned Rust toolchain (`rustc --print sysroot` in the checkout):
                            its share/doc/rust notice and license files, and its standard library.
   --write                  update the files instead of checking them.
+  --skip-object-check      don't read the built libraries (for regenerating the two files on a
+                           machine that can't build for iOS); CI always runs the object check.
 
 scripts/check-licenses.sh runs it. Reads only, apart from --write; makes no network requests
 itself (cargo may, unless it runs offline). Run with python3 -I.
@@ -314,6 +317,7 @@ def main():
     parser.add_argument("--c2pa-work", required=True)
     parser.add_argument("--rust-sysroot", required=True)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--skip-object-check", action="store_true")
     args = parser.parse_args()
     ROOT = os.path.abspath(args.root)
     status = 0
@@ -330,7 +334,8 @@ def main():
                          args.write, hint)
         status |= finish(os.path.join(ROOT, "THIRD-PARTY-LICENSES.txt"),
                          c2pa_library(versions, source, args.rust_sysroot, crates, rust), args.write, hint)
-        status |= check_objects(source, args.rust_sysroot, versions, crates)
+        if not args.skip_object_check:
+            status |= check_objects(source, args.rust_sysroot, versions, crates)
     return status
 
 

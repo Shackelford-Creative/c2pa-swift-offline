@@ -1,6 +1,6 @@
 Licenses of the C2PA library
 
-C2PAC.xcframework, from c2pa-swift-offline, is c2pa-rs 0.92.9 (https://github.com/contentauth/c2pa-rs), built from source
+C2PAC.xcframework, from c2pa-swift-offline, is c2pa-rs 0.92.10 (https://github.com/contentauth/c2pa-rs), built from source
 with its network features off. The Rust crates below and the Rust standard library are
 compiled into it. Each line gives a crate, its version, its license as its package states it,
 and the numbers of its license files, which follow the list in full. A text that several
@@ -39,8 +39,8 @@ btree-slab 0.6.1: MIT/Apache-2.0. Texts [1], [5].
 byteorder 1.5.1: Unlicense OR MIT. Texts [7], [8], [9].
 byteordered 0.6.0: MIT OR Apache-2.0. Texts [1], [25].
 bytes 1.12.2: MIT. Texts [26].
-c2pa 0.92.9: MIT OR Apache-2.0. Texts [27], [28].
-c2pa-c-ffi 0.92.9: MIT OR Apache-2.0. Texts [27], [28].
+c2pa 0.92.10: MIT OR Apache-2.0. Texts [27], [28].
+c2pa-c-ffi 0.92.10: MIT OR Apache-2.0. Texts [27], [28].
 c2pa_cbor 0.78.2: MIT OR Apache-2.0. Texts [29], [30].
 c2pa_raw_crypto 0.3.0: MIT OR Apache-2.0. Texts [29], [30].
 cbc 0.2.1: MIT OR Apache-2.0. Texts [1], [31].
@@ -1727,7 +1727,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ========================================================================
-[27] from c2pa 0.92.9, LICENSE-APACHE
+[27] from c2pa 0.92.10, LICENSE-APACHE
 ========================================================================
 
                                  Apache License
@@ -1933,7 +1933,7 @@ DEALINGS IN THE SOFTWARE.
    limitations under the License.
 
 ========================================================================
-[28] from c2pa 0.92.9, LICENSE-MIT
+[28] from c2pa 0.92.10, LICENSE-MIT
 ========================================================================
 
 MIT License

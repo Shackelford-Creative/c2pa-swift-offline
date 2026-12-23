@@ -58,5 +58,5 @@ library comes from:
 | Network-free `C2PAC` (device slice) | 0 / 0 / 0 / 0 / 0 / 0 | Only in Rust's `std` object (`std::net`) |
 | An iOS executable linking the signer (Release, 103,893 symbols, 13,118 from c2pa) | 0 | None; no `std::net` symbol is linked |
 
-The counts were not measured again for 0.92.9; CI's check that the counts are zero runs on every
+The counts were not measured again for 0.92.10; CI's check that the counts are zero runs on every
 build.

@@ -11,7 +11,7 @@ Versioning, no `v`, as SwiftPM expects) on `main`, with one asset, `C2PAC.xcfram
 - **Patch:** a rebuild with dependency updates (advisories), or a fix in the scripts or wrapper.
 
 The version numbers are this package's own, never c2pa-rs's (the maintainer's decision of
-2026-12-23). The release title names the C2PA version, as in "1.0.0 (C2PA 0.92.9)", and the
+2026-12-23). The release title names the C2PA version, as in "1.0.0 (C2PA 0.92.10)", and the
 table in README.md ("Versions") and `CHANGELOG.md` say which c2pa-rs and c2pa-swift each
 version is built from.
 
@@ -36,7 +36,6 @@ version is built from.
 
 ## 1.0.0
 
-1.0.0's asset is the same file as the network-free c2pa-rs 0.92.9 build published earlier by
-the project this library comes from: SHA-256
-`8a407fa92948e9e5061f7f1f8e0d9f03d436b4a048763a824ca9869389e457f7`. This repository's CI rebuilds
-it from source and checks that checksum before the release.
+1.0.0 is built from c2pa-rs 0.92.10 (the maintainer's decision of 2026-12-23). Its asset is the
+`C2PAC.xcframework.zip` that this repository's CI builds from source; the checksum in
+`Package.swift` is that build's.

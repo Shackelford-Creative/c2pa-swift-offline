@@ -18,7 +18,7 @@ Privacy label that says "Data Not Collected".
 |---|---|
 | Platforms | iOS and iPadOS 26.0 or later (devices and the Simulator on Apple silicon and Intel Macs) |
 | Swift module | `C2PA` (product `C2PA`) |
-| Built from | c2pa-rs 0.92.9 (`c2pa-c-ffi`, features `rust_native_crypto,file_io`) and c2pa-swift 0.1.0 |
+| Built from | c2pa-rs 0.92.10 (`c2pa-c-ffi`, features `rust_native_crypto,file_io`) and c2pa-swift 0.1.0 |
 | Network code | None in the library or the wrapper; checked with `nm` in CI ([docs/NETWORK-FREE.md](docs/NETWORK-FREE.md)) |
 | Licence | MIT OR Apache-2.0, at your option; bundled crates listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) |
 | Install | Swift Package Manager |
@@ -122,11 +122,11 @@ The full guide, with reading, HEIF, DNG, the Secure Enclave and error handling, 
 c2pa-swift-offline has its own [Semantic Versioning](https://semver.org) version numbers, not
 c2pa-rs's: a fix to this package can ship without a new c2pa-rs release, and a breaking change
 upstream becomes a new major version here, so apps move to it only when they choose to. Every
-release title names the C2PA version it is built from, for example "1.0.0 (C2PA 0.92.9)":
+release title names the C2PA version it is built from, for example "1.0.0 (C2PA 0.92.10)":
 
 | c2pa-swift-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
 |---|---|---|---|---|
-| 1.0.0 | 0.92.9 | 0.1.0 | 1.99.1 | 26.0 |
+| 1.0.0 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 
 ## Licence
 

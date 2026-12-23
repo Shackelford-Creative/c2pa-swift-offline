@@ -57,6 +57,9 @@ jobs:
           actual=$(swift package compute-checksum work/C2PAC.xcframework.zip)
           pinned=$(grep -oE 'checksum: "[0-9a-f]{64}"' Package.swift | grep -oE '[0-9a-f]{64}')
           echo "built:  $actual"; echo "pinned: $pinned"
+          # As an annotation too, so an update pull request can read the new checksum through the
+          # check-runs API (docs/UPDATING.md).
+          echo "::notice title=C2PAC.xcframework.zip SHA-256::$actual"
           [[ "$actual" == "$pinned" ]]
       - name: Upload the build for inspection when its checksum differs from the pin
         if: failure() && steps.cache.outputs.cache-hit != 'true'
