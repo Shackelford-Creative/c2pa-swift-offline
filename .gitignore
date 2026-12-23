@@ -61,7 +61,7 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 
-# c2pa-offline
+# c2pa-swift-offline
 build/
 /work/
 *.xcframework.zip

@@ -15,7 +15,7 @@ version is built from.
 
 ## Steps
 
-1. A pull request sets `C2PA_OFFLINE_VERSION` in `rust/versions.env`, the release URL and
+1. A pull request sets `C2PA_SWIFT_OFFLINE_VERSION` in `rust/versions.env`, the release URL and
    checksum in `Package.swift`, `CHANGELOG.md` and the README's table. Its `build` run builds the
    library, checks it and uploads the `C2PAC.xcframework` artifact; the checksum step proves the
    build equals the pin.
@@ -26,7 +26,7 @@ version is built from.
    gh run download <run-id> -n C2PAC.xcframework
    swift package compute-checksum C2PAC.xcframework.zip   # must equal Package.swift's checksum
    gh release create X.Y.Z C2PAC.xcframework.zip --target <merge-commit> \
-     --title "c2pa-offline X.Y.Z (c2pa-rs <version>)" --notes-file <notes>
+     --title "c2pa-swift-offline X.Y.Z (c2pa-rs <version>)" --notes-file <notes>
    ```
 
 3. The `published` job (on `main`, weekly and by hand) then resolves the release the way an app

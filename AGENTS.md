@@ -1,6 +1,6 @@
 # AGENTS.md
 
-c2pa-offline is a Swift package for iOS and iPadOS apps: the C2PA library (c2pa-rs) built from
+c2pa-swift-offline is a Swift package for iOS and iPadOS apps: the C2PA library (c2pa-rs) built from
 source with every network feature off, as `C2PAC.xcframework`, and its trimmed Swift wrapper
 (c2pa-swift), as the `C2PA` module. Licence: MIT OR Apache-2.0. It is written for any app and is
 not an official C2PA, CAI or Adobe project; never say or imply otherwise.
@@ -46,7 +46,7 @@ scripts/build.sh work                       # build C2PAC.xcframework (macOS, Xc
 scripts/check-licenses.sh work [--write]    # licence review (needs cargo-deny 0.20.2)
 scripts/test-check-no-networking.sh         # tests of the networking check
 scripts/check-no-networking.sh --allow-rust-std build/C2PAC.xcframework
-C2PA_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-offline-Package \
+C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-swift-offline-Package \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 

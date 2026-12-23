@@ -7,7 +7,7 @@ Every crate in `rust/Cargo.lock` is checked against the [RustSec](https://rustse
 reviewed exception: why the crate can't be updated, and which use of the library could reach
 the affected code. An advisory that is neither fixed nor listed blocks a release.
 
-To report a vulnerability in c2pa-offline itself, see [SECURITY.md](../SECURITY.md).
+To report a vulnerability in c2pa-swift-offline itself, see [SECURITY.md](../SECURITY.md).
 
 ## Fixed
 

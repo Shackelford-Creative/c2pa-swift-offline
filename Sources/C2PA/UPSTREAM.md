@@ -10,13 +10,13 @@ c2pa-swift contributors.
 
 ## Why it is trimmed
 
-c2pa-offline links no networking code (`docs/NETWORK-FREE.md`). The upstream wrapper contains
+c2pa-swift-offline links no networking code (`docs/NETWORK-FREE.md`). The upstream wrapper contains
 `URLSession` code, so it is copied here without it, and it links the network-free
 `C2PAC.xcframework` that `scripts/build.sh` builds instead of upstream's prebuilt one.
 
 ## Changes from upstream v0.1.0
 
-Changed files carry a `c2pa-offline:` comment where code was removed.
+Changed files carry a `c2pa-swift-offline:` comment where code was removed.
 
 - Removed `WebServiceSigner.swift` (a remote signer over `URLSession`).
 - `C2PAContext.swift`: removed the initializer that resolves HTTP requests with a `URLSession`

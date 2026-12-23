@@ -31,7 +31,7 @@ git -C "$src" checkout -q --force FETCH_HEAD
 git -C "$src" clean -q -fdx -e target
 actual=$(git -C "$src" rev-parse HEAD)
 if [[ "$actual" != "$C2PA_RS_COMMIT" ]]; then
-  echo "c2pa-offline: $C2PA_RS_TAG is $actual, expected $C2PA_RS_COMMIT"; exit 1
+  echo "c2pa-swift-offline: $C2PA_RS_TAG is $actual, expected $C2PA_RS_COMMIT"; exit 1
 fi
 
 # 2. Pinned inputs: the network-free feature patch, the lockfile and the toolchain.

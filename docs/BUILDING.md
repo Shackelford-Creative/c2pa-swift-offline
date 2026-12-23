@@ -45,10 +45,10 @@ scripts/check-licenses.sh work            # --write updates rust/CRATES.md and T
 
 ```sh
 mkdir -p build && (cd build && unzip -q ../work/C2PAC.xcframework.zip)
-C2PA_OFFLINE_FROM_SOURCE=1 xcodebuild build -scheme C2PA -destination 'generic/platform=iOS'
+C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild build -scheme C2PA -destination 'generic/platform=iOS'
 ```
 
-With `C2PA_OFFLINE_FROM_SOURCE=1`, `Package.swift` uses `build/C2PAC.xcframework` instead of the
+With `C2PA_SWIFT_OFFLINE_FROM_SOURCE=1`, `Package.swift` uses `build/C2PAC.xcframework` instead of the
 download.
 
 ## Run the tests
@@ -56,17 +56,17 @@ download.
 The tests run the examples of USAGE.md on the iOS Simulator:
 
 ```sh
-C2PA_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-offline-Package \
+C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-swift-offline-Package \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 
-Without `C2PA_OFFLINE_FROM_SOURCE=1` they use the published release.
+Without `C2PA_SWIFT_OFFLINE_FROM_SOURCE=1` they use the published release.
 
 ## Another minimum iOS
 
 App Store Connect refuses an app whose embedded framework's `MinimumOSVersion` differs from the
 app's. For an app with another minimum, change `IPHONEOS_DEPLOYMENT_TARGET` in
 `rust/versions.env`, build, and use that build from your own fork or a local path. The checksum
-changes with it. c2pa-rs itself builds for iOS 15 and later; c2pa-offline's wrapper and
+changes with it. c2pa-rs itself builds for iOS 15 and later; c2pa-swift-offline's wrapper and
 `Package.swift` declare iOS 26, so a lower minimum also needs `platforms` lowered and the wrapper
 built for it, which this repository doesn't test.

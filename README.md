@@ -1,6 +1,6 @@
-# c2pa-offline: network-free C2PA Content Credentials for iOS and iPadOS
+# c2pa-swift-offline: network-free C2PA Content Credentials for iOS and iPadOS
 
-**c2pa-offline** is a Swift package that lets an iPhone or iPad app sign and read
+**c2pa-swift-offline** is a Swift package that lets an iPhone or iPad app sign and read
 [C2PA](https://c2pa.org) Content Credentials **without any networking code in the app**. It
 contains the C2PA library, [c2pa-rs](https://github.com/contentauth/c2pa-rs), built from source
 as `C2PAC.xcframework` with every network feature turned off, and a trimmed copy of its Swift
@@ -10,7 +10,7 @@ Use it when your app must not make network requests, or must be able to prove th
 a privacy-first camera, an offline field app, a journalism or evidence tool, an app with an App
 Privacy label that says "Data Not Collected".
 
-> c2pa-offline is an independent project. It is not made, endorsed or supported by the C2PA, the
+> c2pa-swift-offline is an independent project. It is not made, endorsed or supported by the C2PA, the
 > Content Authenticity Initiative (CAI), Adobe or the c2pa-rs and c2pa-swift maintainers. "C2PA"
 > names the open standard it implements.
 
@@ -28,13 +28,13 @@ Privacy label that says "Data Not Collected".
 The prebuilt C2PA library for Apple platforms includes an HTTP client (reqwest, hyper, rustls,
 h2, tokio networking) and socket code, used to fetch remote manifests, check certificates
 (OCSP) and request trusted time stamps. Even when an app never calls those paths, the code is
-linked in. c2pa-offline builds the same library without those features, so the code isn't
+linked in. c2pa-swift-offline builds the same library without those features, so the code isn't
 there at all:
 
 | Binary (device slice) | reqwest / hyper / rustls / h2 / mio / socket2 symbols | Socket imports |
 |---|---|---|
 | Upstream prebuilt `C2PAC` (c2pa-swift 0.0.16) | 4,647 / 1,739 / 4,338 / 2,407 / 462 / 245 | `socket`, `connect`, `getaddrinfo`, `send*`, `recv*`, `bind`, `listen`, `accept` |
-| c2pa-offline `C2PAC` | 0 / 0 / 0 / 0 / 0 / 0 | Only in Rust's standard library object (`std::net`), which the linker drops |
+| c2pa-swift-offline `C2PAC` | 0 / 0 / 0 / 0 / 0 / 0 | Only in Rust's standard library object (`std::net`), which the linker drops |
 
 Measured on c2pa-rs 0.92.0 with `xcrun nm` (2026-11-12, Xcode 27.2, Rust 1.99.1); CI repeats
 the zero-symbol check on every build. Details and the method: [docs/NETWORK-FREE.md](docs/NETWORK-FREE.md).
@@ -46,17 +46,17 @@ certificate revocation (OCSP) isn't checked. See [docs/FAQ.md](docs/FAQ.md).
 ## Install
 
 In Xcode: **File › Add Package Dependencies…**, enter
-`https://github.com/Shackelford-Creative/c2pa-offline`, and add the **C2PA** library to your app
+`https://github.com/Shackelford-Creative/c2pa-swift-offline`, and add the **C2PA** library to your app
 target.
 
 In `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Shackelford-Creative/c2pa-offline.git", exact: "1.0.0"),
+    .package(url: "https://github.com/Shackelford-Creative/c2pa-swift-offline.git", exact: "1.0.0"),
 ],
 targets: [
-    .target(name: "MyApp", dependencies: [.product(name: "C2PA", package: "c2pa-offline")]),
+    .target(name: "MyApp", dependencies: [.product(name: "C2PA", package: "c2pa-swift-offline")]),
 ]
 ```
 
@@ -119,16 +119,16 @@ The full guide, with reading, HEIF, DNG, the Secure Enclave and error handling, 
 
 ## Versions
 
-c2pa-offline has its own [Semantic Versioning](https://semver.org) releases. Each one names the
+c2pa-swift-offline has its own [Semantic Versioning](https://semver.org) releases. Each one names the
 c2pa-rs and c2pa-swift versions it is built from:
 
-| c2pa-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
+| c2pa-swift-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
 |---|---|---|---|---|
 | 1.0.0 | 0.92.9 | 0.1.0 | 1.99.1 | 26.0 |
 
 ## Licence
 
-c2pa-offline is licensed under either of the [MIT licence](LICENSE-MIT) or the
+c2pa-swift-offline is licensed under either of the [MIT licence](LICENSE-MIT) or the
 [Apache License 2.0](LICENSE-APACHE), at your option, like c2pa-rs and c2pa-swift. The Rust
 crates compiled into the library have their own licences, all permissive or file-level; they are
 listed in [rust/CRATES.md](rust/CRATES.md) and their texts are in

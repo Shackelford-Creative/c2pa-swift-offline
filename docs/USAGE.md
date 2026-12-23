@@ -1,7 +1,7 @@
-# Using c2pa-offline: sign and read C2PA Content Credentials on iOS without the network
+# Using c2pa-swift-offline: sign and read C2PA Content Credentials on iOS without the network
 
 This guide shows how an iOS or iPadOS app signs files with C2PA Content Credentials and reads
-them back, using the `C2PA` Swift module of c2pa-offline. Every call here works with no network
+them back, using the `C2PA` Swift module of c2pa-swift-offline. Every call here works with no network
 connection, and none of them can open one: the library has no HTTP client (see
 [NETWORK-FREE.md](NETWORK-FREE.md)).
 
@@ -30,9 +30,9 @@ examples themselves aren't run here.
 
 ## 0. Add the package
 
-Add `https://github.com/Shackelford-Creative/c2pa-offline` with Swift Package Manager and link
+Add `https://github.com/Shackelford-Creative/c2pa-swift-offline` with Swift Package Manager and link
 the **C2PA** product to your app target (README, "Install"). The examples below also use two of
-Apple's packages that c2pa-offline already depends on, so add these products to the same target
+Apple's packages that c2pa-swift-offline already depends on, so add these products to the same target
 when you use the same code:
 
 - `Crypto` from [swift-crypto](https://github.com/apple/swift-crypto) (or `import CryptoKit`,
@@ -72,7 +72,7 @@ func makeOfflineContext() throws -> C2PAContext {
 }
 ```
 
-The settings are belt and braces: c2pa-offline has no HTTP client, so a setting that asks for
+The settings are belt and braces: c2pa-swift-offline has no HTTP client, so a setting that asks for
 the network can't reach it anyway. Turning those steps off means the library doesn't attempt
 them at all.
 

@@ -32,7 +32,7 @@ sysroot=$(rustc --print sysroot)
 write=()
 [[ "$mode" == "--write" ]] && write=(--write)
 if python3 -I "$here/scripts/third_party_notices.py" "$here" --c2pa-work "$work" --rust-sysroot "$sysroot" ${write[@]+"${write[@]}"}; then
-  echo "c2pa-offline: licenses ok; CRATES.md and THIRD-PARTY-LICENSES.txt match the build"
+  echo "c2pa-swift-offline: licenses ok; CRATES.md and THIRD-PARTY-LICENSES.txt match the build"
 else
-  echo "c2pa-offline: license files are out of date or incomplete; run scripts/check-licenses.sh <work-dir> --write after a build"; exit 1
+  echo "c2pa-swift-offline: license files are out of date or incomplete; run scripts/check-licenses.sh <work-dir> --write after a build"; exit 1
 fi

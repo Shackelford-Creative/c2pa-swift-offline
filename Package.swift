@@ -1,5 +1,5 @@
 // swift-tools-version: 6.2
-// c2pa-offline: network-free C2PA Content Credentials for iOS and iPadOS apps.
+// c2pa-swift-offline: network-free C2PA Content Credentials for iOS and iPadOS apps.
 //
 // Two targets: `C2PAC`, the C2PA library (c2pa-rs) built from source with every network feature
 // off and published as an XCFramework release asset, and `C2PA`, its Swift wrapper (c2pa-swift,
@@ -12,18 +12,18 @@ import PackageDescription
 /// pinned inputs in `rust/` and published as a release asset of this repository. SwiftPM checks
 /// the download against this checksum.
 ///
-/// Set `C2PA_OFFLINE_FROM_SOURCE=1` to use a local build in `build/C2PAC.xcframework` instead,
+/// Set `C2PA_SWIFT_OFFLINE_FROM_SOURCE=1` to use a local build in `build/C2PAC.xcframework` instead,
 /// for example to test a change to `rust/` before it is published (docs/BUILDING.md).
 let library: Target =
-    Context.environment["C2PA_OFFLINE_FROM_SOURCE"] == "1"
+    Context.environment["C2PA_SWIFT_OFFLINE_FROM_SOURCE"] == "1"
     ? .binaryTarget(name: "C2PAC", path: "build/C2PAC.xcframework")
     : .binaryTarget(
         name: "C2PAC",
-        url: "https://github.com/Shackelford-Creative/c2pa-offline/releases/download/1.0.0/C2PAC.xcframework.zip",
+        url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.0/C2PAC.xcframework.zip",
         checksum: "8a407fa92948e9e5061f7f1f8e0d9f03d436b4a048763a824ca9869389e457f7")
 
 let package = Package(
-    name: "c2pa-offline",
+    name: "c2pa-swift-offline",
     platforms: [.iOS(.v26)],
     products: [
         .library(name: "C2PA", targets: ["C2PA"]),

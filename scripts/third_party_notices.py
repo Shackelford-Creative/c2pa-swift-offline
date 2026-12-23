@@ -277,7 +277,7 @@ def c2pa_library(versions, source, sysroot, crates, rust):
     return [
         "Licenses of the C2PA library",
         "",
-        "C2PAC.xcframework, from c2pa-offline, is c2pa-rs "
+        "C2PAC.xcframework, from c2pa-swift-offline, is c2pa-rs "
         f"{versions['C2PA_RS_TAG'].removeprefix('c2pa-v')} (https://github.com/contentauth/c2pa-rs), built from source",
         "with its network features off. The Rust crates below and the Rust standard library are",
         "compiled into it. Each line gives a crate, its version, its license as its package states it,",

@@ -108,7 +108,7 @@ public final class Builder {
 
     /// Validates a ``ManifestValidationResult``, throwing on errors.
     ///
-    /// c2pa-offline: the upstream version also logged each warning with `NSLog`; removed, because
+    /// c2pa-swift-offline: the upstream version also logged each warning with `NSLog`; removed, because
     /// this package logs nothing about the files it signs or their metadata.
     private static func enforce(_ result: ManifestValidationResult) throws {
         if result.hasErrors {

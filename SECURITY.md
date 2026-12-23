@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability in c2pa-offline privately through GitHub: **Security › Report a
+Report a vulnerability in c2pa-swift-offline privately through GitHub: **Security › Report a
 vulnerability** on this repository. Please don't open a public issue for it.
 
 Include the version, what you found, and how to reproduce it. A vulnerability in c2pa-rs or

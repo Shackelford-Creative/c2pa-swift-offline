@@ -1,8 +1,8 @@
-# How c2pa-offline is network-free, and how that is checked
+# How c2pa-swift-offline is network-free, and how that is checked
 
 ## What is turned off
 
-c2pa-offline builds c2pa-rs's C interface (`c2pa-c-ffi`) from source, at the tag and commit
+c2pa-swift-offline builds c2pa-rs's C interface (`c2pa-c-ffi`) from source, at the tag and commit
 pinned in `rust/versions.env`, with:
 
 - `--no-default-features --features rust_native_crypto,file_io`. Not compiled in: `http`

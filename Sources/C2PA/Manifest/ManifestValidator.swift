@@ -82,7 +82,7 @@ public enum ManifestValidator {
     /// - Returns: A ``ManifestValidationResult`` with any errors or warnings found.
     @discardableResult
     public static func validateAndLog(_ manifest: ManifestDefinition) -> ManifestValidationResult {
-        // c2pa-offline: the upstream version logged each error and warning with `NSLog`; removed,
+        // c2pa-swift-offline: the upstream version logged each error and warning with `NSLog`; removed,
         // because this package logs nothing about the files it signs or their metadata.
         return validate(manifest)
     }

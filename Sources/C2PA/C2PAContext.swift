@@ -387,7 +387,7 @@ public final class C2PAContext: @unchecked Sendable {
             ownedSigner: signer)
     }
 
-    // c2pa-offline: the upstream initializer that resolves HTTP requests with Foundation's URL loading
+    // c2pa-swift-offline: the upstream initializer that resolves HTTP requests with Foundation's URL loading
     // system (`init(settings:signer:onProgress:urlSession:)`) is removed. This package links no
     // networking code (docs/NETWORK-FREE.md).
 

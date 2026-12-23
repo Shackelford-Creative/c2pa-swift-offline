@@ -84,7 +84,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
     env:
-      C2PA_OFFLINE_FROM_SOURCE: "1"
+      C2PA_SWIFT_OFFLINE_FROM_SOURCE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,7 +99,7 @@ jobs:
         run: xcodebuild -version && swift --version
       - name: Test the usage examples on the iOS Simulator
         run: >
-          xcodebuild test -quiet -scheme c2pa-offline-Package -destination "$SIMULATOR"
+          xcodebuild test -quiet -scheme c2pa-swift-offline-Package -destination "$SIMULATOR"
           -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
       - name: No networking code in an iOS binary that links the C2PA module (Release, dead-code stripped)
         run: |
