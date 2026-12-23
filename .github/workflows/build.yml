@@ -101,15 +101,73 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Test the usage examples on the iOS Simulator
-        run: >
-          xcodebuild test -quiet -scheme c2pa-swift-offline-Package -destination "$SIMULATOR"
-          -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
+        # The Simulator shares the Mac's file system, so the tests can leave the files they signed
+        # in signed-files/ for the c2patool cross-check (xcodebuild passes TEST_RUNNER_ variables
+        # to the tests without the prefix).
+        run: |
+          mkdir -p signed-files
+          TEST_RUNNER_C2PA_SWIFT_OFFLINE_TEST_OUTPUT="$PWD/signed-files" xcodebuild test -quiet \
+            -scheme c2pa-swift-offline-Package -destination "$SIMULATOR" \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
+          ls -l signed-files
+      - name: Keep the signed files for the cross-check
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-files
+          path: signed-files/
+          if-no-files-found: error
       - name: No networking code in an iOS binary that links the C2PA module (Release, dead-code stripped)
         run: |
           xcodebuild build -quiet -scheme LinkCheck -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData-link \
             CODE_SIGNING_ALLOWED=NO COPY_PHASE_STRIP=NO STRIP_INSTALLED_PRODUCT=NO DEPLOYMENT_POSTPROCESSING=NO
           scripts/check-no-networking.sh DerivedData-link/Build/Products/Release-iphoneos/LinkCheck
+
+  # A second reader: c2patool, built from its own pinned release (with OpenSSL and without its
+  # networking feature), reads the files the tests signed and must reach the same verdicts. It is
+  # built on c2pa-rs too, so it checks this package's wrapper and build, not C2PA's own code
+  # (docs/BUILDING.md, "Cross-check with c2patool").
+  cross-check:
+    name: cross-check
+    needs: swift
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      C2PATOOL_REPOSITORY: https://github.com/contentauth/c2patool
+      C2PATOOL_VERSION: 0.29.1
+      C2PATOOL_COMMIT: fdcfaf358f9fa72d01140645c91a674ae4bc865a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the cross-check script
+        run: scripts/test-cross-check-c2patool.sh
+      - name: Reuse c2patool when its version is unchanged
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: c2patool-bin
+          key: c2patool-${{ env.C2PATOOL_COMMIT }}-rust-1.99.1
+      - name: Build c2patool (official rustup installer; Rust 1.99.1; its own Cargo.lock)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install 1.99.1 --profile minimal
+          prefix=$(brew --prefix openssl@3 2>/dev/null || true)
+          if [[ ! -d "$prefix" ]]; then brew install openssl@3; prefix=$(brew --prefix openssl@3); fi
+          export OPENSSL_DIR="$prefix"
+          cargo +1.99.1 install --locked --no-default-features --root c2patool-bin \
+            --git "$C2PATOOL_REPOSITORY" --rev "$C2PATOOL_COMMIT" c2patool
+      - name: Get the files the tests signed
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-files
+          path: signed-files
+      - name: c2patool reaches the same verdicts as the tests
+        run: |
+          c2patool-bin/bin/c2patool --version | grep -qx "c2patool $C2PATOOL_VERSION"
+          C2PATOOL=c2patool-bin/bin/c2patool scripts/cross-check-c2patool.sh signed-files
 
   # The published release, as an app's SwiftPM resolves it: download and checksum. Not on pull
   # requests, because a new version's asset is published only after its pull request merges

@@ -49,6 +49,7 @@ scripts/check-licenses.sh work [--write]    # licence review (needs cargo-deny 0
 scripts/test-check-no-networking.sh         # tests of the networking check
 scripts/check-upstream.sh                   # newer c2pa-rs or c2pa-swift release? (exit 10 if so)
 scripts/test-check-upstream.sh
+scripts/test-cross-check-c2patool.sh          # tests of the c2patool cross-check (CI job cross-check)
 scripts/check-no-networking.sh --allow-rust-std build/C2PAC.xcframework
 C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-swift-offline-Package \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'

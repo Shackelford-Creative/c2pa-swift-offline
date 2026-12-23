@@ -62,6 +62,29 @@ C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-swift-offline-Pack
 
 Without `C2PA_SWIFT_OFFLINE_FROM_SOURCE=1` they use the published release.
 
+Besides the examples, the tests check results, not only that calls return: a signed file must
+validate (`validation_state` Valid, `claimSignature.validated`, `assertion.dataHash.match`), a
+file changed after signing must fail with `assertion.dataHash.mismatch`, and a signature made
+with a key the certificate doesn't name must fail with `claimSignature.mismatch`. In CI they run
+against the library built in the same run, whose checksum must equal `Package.swift`'s: the bytes
+that are released.
+
+## Cross-check with c2patool
+
+CI's `cross-check` job reads the three files the tests signed with a second reader,
+[c2patool](https://github.com/contentauth/c2patool) 0.29.1 (pinned by commit, built with its own
+`Cargo.lock`, its OpenSSL backend and without its networking feature), and requires the same
+verdicts (`scripts/cross-check-c2patool.sh`, tested by `scripts/test-cross-check-c2patool.sh`).
+
+**Its limit:** c2patool is built on c2pa-rs too (0.92.8 in that release), so it is not an
+independent implementation of C2PA and doesn't prove the C2PA code itself correct. It checks that
+files signed through this package's Swift wrapper and network-free build read the same in
+another build of the reference library, with another crypto backend. No C2PA reader outside
+c2pa-rs is known to this project.
+
+To run it yourself, set `TEST_RUNNER_C2PA_SWIFT_OFFLINE_TEST_OUTPUT` to an existing folder when
+running the tests, then `C2PATOOL=<path to c2patool> scripts/cross-check-c2patool.sh <folder>`.
+
 ## Another minimum iOS
 
 App Store Connect refuses an app whose embedded framework's `MinimumOSVersion` differs from the

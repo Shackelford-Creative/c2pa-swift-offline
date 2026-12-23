@@ -188,6 +188,16 @@ func validation(of file: URL, format: String) throws -> Validation {
         failure: codes("failure"))
 }
 
+/// Copies a file the tests made into the folder named by C2PA_SWIFT_OFFLINE_TEST_OUTPUT, when it
+/// is set, so CI can read it with a second reader (c2patool; docs/BUILDING.md, "Cross-check with
+/// c2patool"). xcodebuild passes it as TEST_RUNNER_C2PA_SWIFT_OFFLINE_TEST_OUTPUT.
+func keepForCrossCheck(_ file: URL, as name: String) throws {
+    guard let folder = ProcessInfo.processInfo.environment["C2PA_SWIFT_OFFLINE_TEST_OUTPUT"] else { return }
+    let destination = URL(fileURLWithPath: folder).appendingPathComponent(name)
+    try? FileManager.default.removeItem(at: destination)
+    try FileManager.default.copyItem(at: file, to: destination)
+}
+
 @Test func aSignedFileValidates() throws {
     let source = temporaryURL("in.jpg")
     let signed = temporaryURL("out.jpg")
@@ -195,6 +205,7 @@ func validation(of file: URL, format: String) throws -> Validation {
     try makeJPEG(at: source)
     try signFile(at: source, to: signed, format: "image/jpeg")
 
+    try keepForCrossCheck(signed, as: "signed.jpg")
     let result = try validation(of: signed, format: "image/jpeg")
     #expect(result.state == "Valid")
     #expect(result.success.contains("claimSignature.validated"))
@@ -217,6 +228,7 @@ func validation(of file: URL, format: String) throws -> Validation {
     while bytes[index] == 0xFF || bytes[index] == 0xFE || bytes[index - 1] == 0xFF { index -= 1 }
     bytes[index] += 1
     try bytes.write(to: signed)
+    try keepForCrossCheck(signed, as: "altered.jpg")
 
     let result = try validation(of: signed, format: "image/jpeg")
     #expect(result.state == "Invalid")
@@ -245,6 +257,7 @@ func validation(of file: URL, format: String) throws -> Validation {
     try builder.sign(
         format: "image/jpeg", source: try Stream(readFrom: source), destination: try Stream(writeTo: signed),
         signer: signer)
+    try keepForCrossCheck(signed, as: "wrong-key.jpg")
 
     let result = try validation(of: signed, format: "image/jpeg")
     #expect(result.state == "Invalid")
