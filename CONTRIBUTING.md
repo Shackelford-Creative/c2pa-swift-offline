@@ -1,12 +1,9 @@
 # Contributing
 
-Issues are welcome: bugs, build problems, questions about using the package, and requests for
-new c2pa-rs versions.
+c2pa-swift-offline does not accept outside contributions. Pull requests from anyone other than
+the maintainer are closed without review, and code posted in issues or elsewhere isn't copied in.
 
-Pull requests: before you open one, please open an issue to discuss the change. Contributions
-are accepted under the repository's licence, MIT OR Apache-2.0, and every commit carries a
-Developer Certificate of Origin sign-off (`git commit -s`, https://developercertificate.org).
+You are free to use, change and redistribute the package under its licence, MIT OR Apache-2.0
+(LICENSE-MIT, LICENSE-APACHE), including in a fork of your own.
 
-A change must keep the library free of networking code (docs/NETWORK-FREE.md), keep every build
-input pinned, and keep CI green. See [AGENTS.md](AGENTS.md) for the full rules, which apply to
-people and coding agents alike.
+The rules for changes made by the maintainer and coding agents are in [AGENTS.md](AGENTS.md).

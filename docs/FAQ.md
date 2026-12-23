@@ -2,8 +2,12 @@
 
 **Is this an official C2PA or Content Authenticity Initiative project?**
 No. It is an independent build of the open-source c2pa-rs library and c2pa-swift wrapper, which
-are maintained by the Content Authenticity Initiative's contributors. Report problems with
-c2pa-swift-offline here, not to them.
+are maintained by the Content Authenticity Initiative's contributors. Don't report problems with
+c2pa-swift-offline to them.
+
+**Can I contribute?**
+No: the project doesn't accept outside contributions (CONTRIBUTING.md). You can use and fork it
+under its licence.
 
 **Does it make any network requests?**
 No. The HTTP client and socket code aren't compiled in, and CI checks the built binaries for
