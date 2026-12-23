@@ -210,11 +210,14 @@ func contentCredentialsJSON(of file: URL, format: String) throws -> String? {
 ```
 
 - `reader.json()` returns the manifest store as JSON: the active manifest, its assertions,
-  ingredients, signature information and a `validation_status` list. `detailedJSON()` adds the
+  ingredients, signature information, `validation_state` and `validation_results`. `detailedJSON()` adds the
   hashes and other low-level detail, and `crJSON()` returns the Content Credentials report form.
 - With the offline settings the reader checks hashes and signatures against the file, but not
-  the certificate's trust or revocation. Look at `validation_status` for what was and wasn't
-  checked; a self-issued certificate is never trusted by other readers (section 2).
+  the certificate's trust or revocation. `validation_state` is `Valid` when the signature and
+  hashes check out, and `Invalid` when they don't, for example after the file was changed
+  (`assertion.dataHash.mismatch` in `validation_results.activeManifest.failure`) or signed with
+  a key its certificate doesn't name (`claimSignature.mismatch`). This repository's tests check
+  all three cases. A self-issued certificate is never `Trusted` by other readers (section 2).
 - `reader.isEmbedded()` is true when the manifest store is inside the file. A file that points
   to a remote manifest can't be read offline: `reader.remote()` gives its URL, and your app
   decides whether to fetch it (with the user's consent) and pass the bytes to

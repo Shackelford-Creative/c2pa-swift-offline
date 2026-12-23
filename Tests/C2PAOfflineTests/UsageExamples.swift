@@ -1,5 +1,7 @@
 // The examples of docs/USAGE.md, as tests. When an example changes, change it in both places.
 // Run on the iOS Simulator (docs/BUILDING.md, "Run the tests"); the library has no macOS slice.
+// The tests run against the library CI builds, whose checksum must equal Package.swift's, so they
+// test the released bytes. Every check that must pass has a case that must fail.
 
 import C2PA
 import CoreGraphics
@@ -162,4 +164,89 @@ func temporaryURL(_ name: String) -> URL {
     let data = try JSONEncoder().encode(offlineSettings)
     let text = String(decoding: data, as: UTF8.self)
     #expect(!text.contains("http"))
+}
+
+// MARK: - The signature is checked, not only that signing returned
+
+/// The validation result of a file's active manifest, read with the library's own validator.
+struct Validation {
+    let state: String
+    let success: Set<String>
+    let failure: Set<String>
+}
+
+func validation(of file: URL, format: String) throws -> Validation {
+    let json = try #require(try contentCredentialsJSON(of: file, format: format))
+    let store = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    let results = try #require(store["validation_results"] as? [String: Any])
+    let active = try #require(results["activeManifest"] as? [String: Any])
+    func codes(_ key: String) -> Set<String> {
+        Set((active[key] as? [[String: Any]] ?? []).compactMap { $0["code"] as? String })
+    }
+    return Validation(
+        state: try #require(store["validation_state"] as? String), success: codes("success"),
+        failure: codes("failure"))
+}
+
+@Test func aSignedFileValidates() throws {
+    let source = temporaryURL("in.jpg")
+    let signed = temporaryURL("out.jpg")
+    defer { try? FileManager.default.removeItem(at: source); try? FileManager.default.removeItem(at: signed) }
+    try makeJPEG(at: source)
+    try signFile(at: source, to: signed, format: "image/jpeg")
+
+    let result = try validation(of: signed, format: "image/jpeg")
+    #expect(result.state == "Valid")
+    #expect(result.success.contains("claimSignature.validated"))
+    #expect(result.success.contains("assertion.dataHash.match"))
+    #expect(result.failure.isEmpty)
+}
+
+@Test func anAlteredFileFailsValidation() throws {
+    let source = temporaryURL("in.jpg")
+    let signed = temporaryURL("out.jpg")
+    defer { try? FileManager.default.removeItem(at: source); try? FileManager.default.removeItem(at: signed) }
+    try makeJPEG(at: source)
+    try signFile(at: source, to: signed, format: "image/jpeg")
+
+    // Change one byte of the compressed image data, which follows the manifest and ends with the
+    // two-byte end-of-image marker. The byte and the new value avoid 0xFF and the byte after a
+    // 0xFF, so the file's structure stays readable and only its hash changes.
+    var bytes = try Data(contentsOf: signed)
+    var index = bytes.endIndex - 3
+    while bytes[index] == 0xFF || bytes[index] == 0xFE || bytes[index - 1] == 0xFF { index -= 1 }
+    bytes[index] += 1
+    try bytes.write(to: signed)
+
+    let result = try validation(of: signed, format: "image/jpeg")
+    #expect(result.state == "Invalid")
+    #expect(result.failure.contains("assertion.dataHash.mismatch"))
+}
+
+@Test func aSignatureFromAnotherKeyFailsValidation() throws {
+    let source = temporaryURL("in.jpg")
+    let signed = temporaryURL("out.jpg")
+    defer { try? FileManager.default.removeItem(at: source); try? FileManager.default.removeItem(at: signed) }
+    try makeJPEG(at: source)
+
+    // The certificate names one key; the signature is made with another.
+    let certifiedKey = P256.Signing.PrivateKey()
+    let otherKey = P256.Signing.PrivateKey()
+    let signer = try Signer(
+        algorithm: .es256,
+        certificateChainPEM: try selfIssuedCertificatePEM(for: certifiedKey, commonName: "Example App"),
+        tsa: nil
+    ) { bytes in
+        try otherKey.signature(for: bytes).derRepresentation
+    }
+    let builder = try Builder(
+        context: try makeOfflineContext(),
+        manifestJSON: captureManifestJSON(appName: "Example App", appVersion: "1.0", format: "image/jpeg"))
+    try builder.sign(
+        format: "image/jpeg", source: try Stream(readFrom: source), destination: try Stream(writeTo: signed),
+        signer: signer)
+
+    let result = try validation(of: signed, format: "image/jpeg")
+    #expect(result.state == "Invalid")
+    #expect(result.failure.contains("claimSignature.mismatch"))
 }
