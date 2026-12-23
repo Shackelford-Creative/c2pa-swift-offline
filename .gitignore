@@ -60,3 +60,9 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# c2pa-swift-offline
+build/
+/work/
+*.xcframework.zip
+__pycache__/

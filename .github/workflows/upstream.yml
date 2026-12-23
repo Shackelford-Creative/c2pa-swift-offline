@@ -1,0 +1,45 @@
+name: upstream
+
+# Checks once a day whether c2pa-rs or c2pa-swift has a release newer than the one pinned in
+# rust/versions.env, and opens an issue for it (one per release; an open issue with the same
+# title is not repeated). The update itself is a pull request made as docs/UPDATING.md says, and
+# it ships only after the maintainer approves a release (docs/RELEASING.md).
+
+on:
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the upstream check
+        run: scripts/test-check-upstream.sh
+      - name: Compare the pinned releases with upstream's newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          scripts/check-upstream.sh | tee upstream.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          [[ $code == 0 ]] && exit 0
+          [[ $code == 10 ]] || exit "$code"
+          grep -- ' -> ' upstream.txt | while read -r name pinned _ newest; do
+            title="Update $name to $newest"
+            if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json title \
+                --jq '.[].title' | grep -qxF "$title"; then
+              echo "already open: $title"; continue
+            fi
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$name $newest is released; this repository builds from $pinned. Review its changelog and update as docs/UPDATING.md says. Found by the upstream workflow (scripts/check-upstream.sh)."
+          done

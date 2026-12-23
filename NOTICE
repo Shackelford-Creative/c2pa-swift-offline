@@ -1,0 +1,18 @@
+c2pa-swift-offline
+Copyright (c) 2026 Shackelford Creative, LLC
+
+Licensed under either of the MIT licence (LICENSE-MIT) or the Apache License, Version 2.0
+(LICENSE-APACHE), at your option.
+
+This repository contains, or builds from source:
+
+- c2pa-rs (https://github.com/contentauth/c2pa-rs), Copyright 2020 Adobe and the c2pa-rs
+  contributors, MIT OR Apache-2.0. Built into C2PAC.xcframework.
+- c2pa-swift (https://github.com/contentauth/c2pa-swift), Copyright (c) 2025 Guardian Project and
+  the c2pa-swift contributors, MIT OR Apache-2.0. Trimmed copy in Sources/C2PA, with its licence
+  files.
+- The Rust crates and Rust standard library listed in rust/CRATES.md, under the licences in
+  THIRD-PARTY-LICENSES.txt.
+
+c2pa-swift-offline is not affiliated with or endorsed by the Coalition for Content Provenance and
+Authenticity (C2PA), the Content Authenticity Initiative or Adobe.

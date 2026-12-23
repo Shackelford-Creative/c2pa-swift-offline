@@ -1,0 +1,413 @@
+// This file is licensed to you under the Apache License, Version 2.0
+// (http://www.apache.org/licenses/LICENSE-2.0) or the MIT license
+// (http://opensource.org/licenses/MIT), at your option.
+//
+// Unless required by applicable law or agreed to in writing, this software is
+// distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS OF
+// ANY KIND, either express or implied. See the LICENSE-MIT and LICENSE-APACHE
+// files for the specific language governing permissions and limitations under
+// each license.
+//
+//  C2PAContext.swift
+//
+
+import C2PAC
+import Foundation
+
+/// A phase of a C2PA signing or reading operation. Maps the native `C2paProgressPhase`.
+public enum ProgressPhase: Sendable {
+    case reading, verifyingManifest, verifyingSignature, verifyingIngredient,
+         verifyingAssetHash, addingIngredient, thumbnail, hashing, signing,
+         embedding, fetchingRemoteManifest, writing, fetchingOCSP, fetchingTimestamp
+
+    /// A phase value not known to this version of the wrapper.
+    case unknown
+
+    init(_ phase: C2paProgressPhase) {
+        switch phase {
+        case Reading: self = .reading
+        case VerifyingManifest: self = .verifyingManifest
+        case VerifyingSignature: self = .verifyingSignature
+        case VerifyingIngredient: self = .verifyingIngredient
+        case VerifyingAssetHash: self = .verifyingAssetHash
+        case AddingIngredient: self = .addingIngredient
+        case Thumbnail: self = .thumbnail
+        case Hashing: self = .hashing
+        case Signing: self = .signing
+        case Embedding: self = .embedding
+        case FetchingRemoteManifest: self = .fetchingRemoteManifest
+        case Writing: self = .writing
+        case FetchingOCSP: self = .fetchingOCSP
+        case FetchingTimestamp: self = .fetchingTimestamp
+        default: self = .unknown
+        }
+    }
+}
+
+/// A progress update delivered during a signing or reading operation.
+public struct ProgressUpdate: Sendable {
+    /// The current operation phase.
+    public let phase: ProgressPhase
+
+    /// Monotonically increasing within a phase (starts at 1); rising values indicate liveness.
+    public let step: UInt32
+
+    /// `0` = indeterminate, `1` = single-shot, `> 1` = determinate (`step` of `total`).
+    public let total: UInt32
+}
+
+/// What a progress observer wants the operation to do next.
+///
+/// Mirrors the native progress callback's return value, so a caller can stop the operation
+/// it is watching without reaching for ``C2PAContext/cancel()``, which stops every operation
+/// on the context.
+public enum ProgressDisposition: Sendable {
+    /// Let the operation carry on.
+    case `continue`
+
+    /// Ask the SDK to stop. It returns an error at its next safe checkpoint, so work in
+    /// flight is not abandoned mid-write.
+    case cancel
+}
+
+/// An HTTP request the SDK needs resolved (remote manifest, OCSP, or timestamp fetch).
+public struct HTTPRequest: Sendable {
+    /// The request URL.
+    public let url: URL
+
+    /// The HTTP method (e.g. `"GET"`).
+    public let method: String
+
+    /// Request headers.
+    public let headers: [String: String]
+
+    /// The request body, if any.
+    public let body: Data?
+}
+
+/// The HTTP response a resolver returns.
+public struct HTTPResponse: Sendable {
+    /// The HTTP status code.
+    public let status: Int
+
+    /// The response body.
+    public let body: Data
+
+    public init(status: Int, body: Data) {
+        self.status = status
+        self.body = body
+    }
+}
+
+private final class ProgressCallbackBox: Sendable {
+    let onProgress: @Sendable (ProgressUpdate) -> ProgressDisposition
+
+    init(_ onProgress: @escaping @Sendable (ProgressUpdate) -> ProgressDisposition) {
+        self.onProgress = onProgress
+    }
+}
+
+private final class HTTPResolverBox: Sendable {
+    let resolve: @Sendable (HTTPRequest) throws -> HTTPResponse
+
+    init(_ resolve: @escaping @Sendable (HTTPRequest) throws -> HTTPResponse) {
+        self.resolve = resolve
+    }
+}
+
+/// `ProgressCCallback` returns non-zero to continue the operation and zero to cancel.
+private let progressContinue: Int32 = 1
+private let progressCancel: Int32 = 0
+
+/// `C2paHttpResolverCallback` returns zero for success and non-zero for failure, the opposite
+/// polarity to ``progressContinue``. The two trampolines sit side by side, so both use names
+/// rather than bare literals: `1` means "carry on" in one and "gave up" in the other.
+private let resolverSucceeded: Int32 = 0
+private let resolverFailed: Int32 = 1
+
+/// Relays the observer's decision to the native callback, which reads zero as "stop".
+///
+/// With no observer there is nothing to ask, so the operation continues.
+private let progressTrampoline: ProgressCCallback = { context, phase, step, total in
+    guard let context else { return progressContinue }
+    let box = Unmanaged<ProgressCallbackBox>.fromOpaque(context).takeUnretainedValue()
+    let update = ProgressUpdate(phase: ProgressPhase(phase), step: step, total: total)
+    switch box.onProgress(update) {
+    case .continue: return progressContinue
+    case .cancel: return progressCancel
+    }
+}
+
+/// Resolves one request. May run on any thread, which is why the boxed closure is `@Sendable`.
+///
+/// Returning non-zero signals failure, and the contract requires setting the error message
+/// first: the native side reads it on this same thread as soon as the callback returns.
+private let httpResolverTrampoline: C2paHttpResolverCallback = { context, request, response in
+    guard let context, let request, let response else {
+        setLastC2PAError("NullParameter: HTTP resolver received a null pointer")
+        return resolverFailed
+    }
+    let box = Unmanaged<HTTPResolverBox>.fromOpaque(context).takeUnretainedValue()
+    let incoming = request.pointee
+
+    guard let urlPtr = incoming.url, let url = URL(string: String(cString: urlPtr)) else {
+        setLastC2PAError("Other: invalid HTTP request URL")
+        return resolverFailed
+    }
+
+    // The native side always sends a method, so this refuses rather than guessing: a silent
+    // fallback to GET would turn a POST (OCSP, timestamping) into a request the server
+    // rejects, surfacing far from the cause.
+    guard let methodPtr = incoming.method else {
+        setLastC2PAError("NullParameter: HTTP request has no method")
+        return resolverFailed
+    }
+    let method = String(cString: methodPtr)
+    var headers: [String: String] = [:]
+    if let rawHeaders = incoming.headers {
+        for line in String(cString: rawHeaders).split(separator: "\n") {
+            guard let separator = line.firstIndex(of: ":") else { continue }
+            // Newlines are in the trim set too: the C layer documents "\n"-delimited headers,
+            // but CRLF would otherwise leave a trailing "\r" on every value.
+            let name = String(line[..<separator])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = String(line[line.index(after: separator)...])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty { headers[name] = value }
+        }
+    }
+    let body: Data? = incoming.body.flatMap { bytes in
+        incoming.body_len > 0 ? Data(bytes: bytes, count: Int(incoming.body_len)) : nil
+    }
+
+    do {
+        let result = try box.resolve(
+            HTTPRequest(url: url, method: method, headers: headers, body: body))
+        // Int32(_:) would trap here, killing the process from inside a C callback where no
+        // Swift frame can catch it. The status is caller-supplied, so refuse it instead.
+        guard let status = Int32(exactly: result.status) else {
+            setLastC2PAError("Other: HTTP response status \(result.status) is out of range")
+            return resolverFailed
+        }
+        response.pointee.status = status
+        if result.body.isEmpty {
+            // Both fields must move together. Rust skips its free when body_len is zero, so a
+            // non-null pointer paired with a zero length would leak the allocation.
+            response.pointee.body = nil
+            response.pointee.body_len = 0
+        } else {
+            // Rust takes ownership of this allocation and frees it.
+            guard let buffer = malloc(result.body.count)?.assumingMemoryBound(to: UInt8.self) else {
+                setLastC2PAError("Other: failed to allocate the HTTP response body")
+                return resolverFailed
+            }
+            result.body.copyBytes(to: buffer, count: result.body.count)
+            response.pointee.body = buffer
+            response.pointee.body_len = UInt(result.body.count)
+        }
+        return resolverSucceeded
+    } catch {
+        setLastC2PAError("Other: \(error.localizedDescription)")
+        return resolverFailed
+    }
+}
+
+/// An immutable, shareable configuration context for creating builders.
+///
+/// A `C2PAContext` captures configuration — settings such as created-assertion
+/// labels, trust configuration, and CAWG signer settings — and can be used to
+/// create one or more ``Builder`` instances that share it. Once created, a
+/// context is immutable.
+///
+/// A context can also carry a ``Signer``, either one configured in its settings or
+/// one passed to ``init(settings:signer:onProgress:httpResolver:)``. Builders created
+/// from it sign with that signer through ``Builder/sign(format:source:destination:)``
+/// and ``Builder/signEmbeddable(format:)``.
+///
+/// A signer passed in replaces everything the settings say about signing: neither their
+/// `signer` section nor their `cawg_x509_signer` section is used. To have such a signer
+/// add a `cawg.identity` assertion, combine it with an identity signer through
+/// ``Signer/withCawgIdentity(_:identity:referencedAssertions:roles:)`` first.
+///
+/// ## Topics
+///
+/// ### Creating a Context
+/// - ``init(settings:signer:onProgress:httpResolver:)``
+///
+/// ### Controlling Operations
+/// - ``cancel()``
+/// - ``ProgressDisposition``
+///
+/// ## Example
+///
+/// ```swift
+/// let settings = try C2PASettings(json: settingsJSON)
+/// let context = try C2PAContext(settings: settings)
+/// let builder = try Builder(context: context, manifestJSON: manifestJSON)
+/// ```
+///
+/// ## Sharing Across Threads
+///
+/// A context is `Sendable`. That is what makes ``cancel()`` useful: the thread running an
+/// operation is blocked inside the native call, so the request to stop has to come from
+/// another one.
+///
+/// - SeeAlso: ``C2PASettings``, ``Builder``
+public final class C2PAContext: @unchecked Sendable {
+    // Unchecked because the compiler cannot see through the pointer. The conformance holds
+    // because `ptr` is assigned once, the native context is documented as immutable and
+    // shareable once built, and `c2pa_context_cancel` is documented as thread-safe.
+    let ptr: UnsafeMutablePointer<C2paContext>
+
+    /// Boxes holding the callback closures the native context may invoke.
+    ///
+    /// The C layer keeps only unretained pointers to these, so they must outlive the
+    /// context. Holding them here ties their lifetime to it exactly.
+    private let callbackBoxes: [any Sendable]
+
+    /// The signer the native context took ownership of, if one was passed in.
+    ///
+    /// Never touched after init. It is held only so that a callback signer's closure box,
+    /// which the native signer points at without retaining, lives as long as the context.
+    /// That is also why holding a non-`Sendable` value here leaves the conformance sound:
+    /// nothing reads it, and the closure it keeps alive is `@Sendable`.
+    private let ownedSigner: Signer?
+
+    /// Internal initializer that adopts an already-built native context.
+    init(
+        ptr: UnsafeMutablePointer<C2paContext>,
+        callbackBoxes: [any Sendable] = [],
+        ownedSigner: Signer? = nil
+    ) {
+        self.ptr = ptr
+        self.callbackBoxes = callbackBoxes
+        self.ownedSigner = ownedSigner
+    }
+
+    /// Creates a context, optionally configured with settings and callbacks.
+    ///
+    /// The settings are cloned by the C layer, so the caller retains ownership of
+    /// `settings`. The callbacks are retained by the context and may be invoked for as
+    /// long as it is alive.
+    ///
+    /// - Parameters:
+    ///   - settings: The ``C2PASettings`` to configure this context with.
+    ///   - signer: A ``Signer`` for builders created from this context to sign with. The
+    ///     context takes ownership of it, so it cannot be used again afterwards, not even
+    ///     after this initializer throws. It replaces everything `settings` say about
+    ///     signing, the `cawg_x509_signer` section as well as the `signer` section, so no
+    ///     `cawg.identity` assertion is added on its behalf. For one, pass a signer combined
+    ///     through ``Signer/withCawgIdentity(_:identity:referencedAssertions:roles:)``.
+    ///   - onProgress: Observes operation progress and decides whether it continues.
+    ///     Called synchronously at checkpoints, on whichever thread runs the operation.
+    ///     Return ``ProgressDisposition/cancel`` to stop just this operation, or use
+    ///     ``cancel()`` to stop every operation on the context at once.
+    ///   - httpResolver: Resolves HTTP requests the SDK makes (remote manifests, OCSP,
+    ///     timestamps). Called synchronously and possibly from any thread, so it must be
+    ///     thread-safe; the `@Sendable` requirement enforces that under strict
+    ///     concurrency checking. Throwing fails the request.
+    ///
+    /// - Throws: ``C2PAError`` if the context cannot be created, or if `signer` was
+    ///   already consumed by another owner.
+    ///
+    /// ## Example
+    ///
+    /// ```swift
+    /// let context = try C2PAContext(settings: settings) { update in
+    ///     show("\(update.phase) \(update.step)/\(update.total)")
+    ///     return userTappedStop ? .cancel : .continue
+    /// }
+    /// ```
+    public convenience init(
+        settings: C2PASettings? = nil,
+        signer: sending Signer? = nil,
+        onProgress: (@Sendable (ProgressUpdate) -> ProgressDisposition)? = nil,
+        httpResolver: (@Sendable (HTTPRequest) throws -> HTTPResponse)? = nil
+    ) throws {
+        guard settings != nil || signer != nil || onProgress != nil || httpResolver != nil else {
+            self.init(ptr: try guardNotNull(c2pa_context_new()))
+            return
+        }
+
+        let builder = try guardNotNull(c2pa_context_builder_new())
+        var boxes: [any Sendable] = []
+        do {
+            if let settings {
+                _ = try guardNonNegative(
+                    Int64(c2pa_context_builder_set_settings(builder, settings.rawPtr)))
+            }
+
+            if let onProgress {
+                let box = ProgressCallbackBox(onProgress)
+                boxes.append(box)
+                _ = try guardNonNegative(Int64(c2pa_context_builder_set_progress_callback(
+                    builder, Unmanaged.passUnretained(box).toOpaque(), progressTrampoline)))
+            }
+
+            if let httpResolver {
+                let box = HTTPResolverBox(httpResolver)
+                boxes.append(box)
+                let resolver = try guardNotNull(c2pa_http_resolver_create(
+                    Unmanaged.passUnretained(box).toOpaque(), httpResolverTrampoline))
+                do {
+                    _ = try guardNonNegative(
+                        Int64(c2pa_context_builder_set_http_resolver(builder, resolver)))
+                } catch {
+                    // Ownership passes only once the native call's own pointer checks have
+                    // passed, so a failure here means the resolver was not taken and is ours
+                    // to release. Note the header states consumption unconditionally, which is
+                    // stricter than the implementation: verified against c2pa-c-ffi-v0.90.0,
+                    // and worth re-checking whenever C2PA_VERSION moves.
+                    _ = c2pa_free(resolver)
+                    throw error
+                }
+            }
+
+            // Last, so that a failure configuring anything above leaves the signer
+            // unconsumed and freed as usual. The native call validates the builder handle
+            // first, then untracks the signer and owns it from there on. Only a failure of
+            // that first check would leave a live signer with us, and it cannot fail for
+            // the builder created above. So the signer is marked consumed before the call:
+            // at worst it leaks, where freeing it could be a double free. Verified against
+            // c2pa-v0.92.0; c2pa-v0.92.9 changes only a doc comment in c2pa_c_ffi/src, and
+            // c2pa-v0.92.10 nothing there. Worth
+            // re-checking whenever C2PA_VERSION moves.
+            if let signer {
+                _ = try guardNonNegative(
+                    Int64(c2pa_context_builder_set_signer(builder, try signer.consume())))
+            }
+        } catch {
+            _ = c2pa_free(builder)
+            throw error
+        }
+
+        // c2pa_context_builder_build consumes the builder, even on failure.
+        self.init(
+            ptr: try guardNotNull(c2pa_context_builder_build(builder)),
+            callbackBoxes: boxes,
+            ownedSigner: signer)
+    }
+
+    // c2pa-swift-offline: the upstream initializer that resolves HTTP requests with Foundation's URL loading
+    // system (`init(settings:signer:onProgress:urlSession:)`) is removed. This package links no
+    // networking code (docs/NETWORK-FREE.md).
+
+    deinit { _ = c2pa_free(ptr) }
+
+    /// Requests cancellation of every in-progress signing or reading operation on this
+    /// context.
+    ///
+    /// The scope is the context, not one operation. A context is shareable and one may back
+    /// several ``Builder`` and ``Reader`` instances at once, so this reaches all of them.
+    /// Give an operation its own context when it has to be cancellable on its own.
+    ///
+    /// To stop a single operation instead, return ``ProgressDisposition/cancel`` from the
+    /// progress observer passed to ``init(settings:signer:onProgress:httpResolver:)``.
+    ///
+    /// - Throws: ``C2PAError`` if the cancellation request fails.
+    public func cancel() throws {
+        guard c2pa_context_cancel(ptr) == 0 else {
+            throw C2PAError.api(lastC2PAError())
+        }
+    }
+}
