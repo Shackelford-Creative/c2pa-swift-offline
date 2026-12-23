@@ -1,10 +1,16 @@
 # Updating c2pa-rs and c2pa-swift
 
+The package follows the newest c2pa-rs and c2pa-swift releases. The `upstream` workflow checks
+every day (`scripts/check-upstream.sh`) and opens an issue, "Update c2pa-rs to X.Y.Z", when one
+is out. Each update is a pull request that passes CI, including the networking and licence
+checks, and ships in a new release once the maintainer approves it.
+
 1. Read the c2pa-rs and c2pa-swift changelogs since the pinned versions, and note anything that
    touches networking, signing, the C API or licences. Record the review in the pull request.
 2. Pick the c2pa-swift release written for the new c2pa-rs C API. The wrapper and the library
    must match.
-3. In `rust/versions.env`, change `C2PA_RS_TAG` and `C2PA_RS_COMMIT` (the commit the tag points
+3. In `rust/versions.env`, change `C2PA_RS_TAG` and `C2PA_RS_COMMIT` (and `C2PA_SWIFT_TAG` and
+   `C2PA_SWIFT_COMMIT` when the wrapper changes) (the commit the tag points
    to, from `git ls-remote https://github.com/contentauth/c2pa-rs refs/tags/<tag>`).
 4. Check `rust/c2pa_c_ffi.patch` still applies (`git apply --check` in a checkout of the tag)
    and still removes every network feature; update it if `c2pa_c_ffi/Cargo.toml` changed.

@@ -119,8 +119,10 @@ The full guide, with reading, HEIF, DNG, the Secure Enclave and error handling, 
 
 ## Versions
 
-c2pa-swift-offline has its own [Semantic Versioning](https://semver.org) releases. Each one names the
-c2pa-rs and c2pa-swift versions it is built from:
+c2pa-swift-offline has its own [Semantic Versioning](https://semver.org) version numbers, not
+c2pa-rs's: a fix to this package can ship without a new c2pa-rs release, and a breaking change
+upstream becomes a new major version here, so apps move to it only when they choose to. Every
+release title names the C2PA version it is built from, for example "1.0.0 (C2PA 0.92.9)":
 
 | c2pa-swift-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
 |---|---|---|---|---|

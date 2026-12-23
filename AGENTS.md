@@ -24,7 +24,9 @@ not an official C2PA, CAI or Adobe project; never say or imply otherwise.
    `Sources/C2PA/UPSTREAM.md`, and list every change there.
 6. **The maintainer approves releases.** Never create a tag or a release, or publish an asset,
    without the maintainer's explicit approval for that release (docs/RELEASING.md).
-7. **No personal data.** Never commit home-directory paths, e-mail addresses or other personal
+7. **Follow upstream.** Keep up with the newest c2pa-rs and c2pa-swift releases (docs/UPDATING.md);
+   the `upstream` workflow opens an issue for each new one.
+8. **No personal data.** Never commit home-directory paths, e-mail addresses or other personal
    details, in files, commits, issues or pull requests.
 
 ## Layout
@@ -45,6 +47,8 @@ not an official C2PA, CAI or Adobe project; never say or imply otherwise.
 scripts/build.sh work                       # build C2PAC.xcframework (macOS, Xcode, rustup)
 scripts/check-licenses.sh work [--write]    # licence review (needs cargo-deny 0.20.2)
 scripts/test-check-no-networking.sh         # tests of the networking check
+scripts/check-upstream.sh                   # newer c2pa-rs or c2pa-swift release? (exit 10 if so)
+scripts/test-check-upstream.sh
 scripts/check-no-networking.sh --allow-rust-std build/C2PAC.xcframework
 C2PA_SWIFT_OFFLINE_FROM_SOURCE=1 xcodebuild test -scheme c2pa-swift-offline-Package \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
