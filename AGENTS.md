@@ -63,6 +63,7 @@ by this repository's tests". When an example changes, change both.
 ## Pull requests
 
 Work on a branch and open a pull request into `main`; merge when CI is green. The project accepts
-no outside contributions (CONTRIBUTING.md): never merge another person's pull request, and never
-copy code posted in issues or pull requests. Sign off commits
+no outside code contributions (CONTRIBUTING.md): never merge another person's pull request, and
+never copy code posted in issues or pull requests. Bug reports and feature requests are welcome
+as issues (`.github/ISSUE_TEMPLATE/`); security reports go privately (SECURITY.md). Sign off commits
 (`git commit -s`). Keep public text professional and plain: what changed, why, and the evidence.

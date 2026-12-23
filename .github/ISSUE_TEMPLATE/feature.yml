@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest something the package should do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests are welcome. This project doesn't accept code contributions, so please describe what you need rather than posting code. The package stays network-free (docs/NETWORK-FREE.md), so a request that needs a network connection can't be taken up.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The task in your app, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How the package could help
+  - type: input
+    id: version
+    attributes:
+      label: c2pa-swift-offline version you use
+      placeholder: "1.0.0"

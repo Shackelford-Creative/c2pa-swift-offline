@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in c2pa-swift-offline doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, don't use this form: report it privately as SECURITY.md says. This project doesn't accept code contributions, so please describe the problem rather than posting a fix.
+  - type: input
+    id: version
+    attributes:
+      label: c2pa-swift-offline version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Xcode, iOS or iPadOS version, and device or Simulator
+      placeholder: "Xcode 27.0, iOS 26.2, iPhone Simulator"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps or code to reproduce
+      description: The smallest code that shows the problem. Leave out keys, certificates and personal data.
+      render: swift
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error messages or output
+      render: text

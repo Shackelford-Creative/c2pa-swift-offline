@@ -6,8 +6,9 @@ are maintained by the Content Authenticity Initiative's contributors. Don't repo
 c2pa-swift-offline to them.
 
 **Can I contribute?**
-No: the project doesn't accept outside contributions (CONTRIBUTING.md). You can use and fork it
-under its licence.
+Not code: the project doesn't accept outside code contributions (CONTRIBUTING.md). Bug reports
+and feature requests are welcome as GitHub issues, and security problems go privately as
+SECURITY.md says. You can use and fork the package under its licence.
 
 **Does it make any network requests?**
 No. The HTTP client and socket code aren't compiled in, and CI checks the built binaries for

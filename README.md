@@ -128,6 +128,12 @@ release title names the C2PA version it is built from, for example "1.0.0 (C2PA 
 |---|---|---|---|---|
 | 1.0.0 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 
+## Bugs, feature requests and contributions
+
+Bug reports and feature requests are welcome as [GitHub issues](https://github.com/Shackelford-Creative/c2pa-swift-offline/issues/new/choose).
+Report a security problem privately ([SECURITY.md](SECURITY.md)). The project doesn't accept
+outside code contributions ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Licence
 
 c2pa-swift-offline is licensed under either of the [MIT licence](LICENSE-MIT) or the
