@@ -5,6 +5,11 @@ every day (`scripts/check-upstream.sh`) and opens an issue, "Update c2pa-rs to X
 is out. Each update is a pull request that passes CI, including the networking and licence
 checks, and ships in a new release once the maintainer approves it.
 
+Until 1.1.0 is released, every new upstream release goes into 1.1.0 (the maintainer's decision of
+2026-12-23): its issue and pull request belong to the 1.1.0 milestone, and no 1.0.x is made for
+it. An upstream release that fixes a security problem is reported to the maintainer at once, who
+decides whether it ships sooner.
+
 1. Read the c2pa-rs and c2pa-swift changelogs since the pinned versions, and note anything that
    touches networking, signing, the C API or licences. Record the review in the pull request.
 2. Pick the c2pa-swift release written for the new c2pa-rs C API. The wrapper and the library
