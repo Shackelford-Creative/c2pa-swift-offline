@@ -4,6 +4,19 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+## 1.0.1
+
+Security release: the Swift package dependencies only. The C2PA library, the Swift API and the
+signed files are unchanged.
+
+- swift-crypto 4.5.2 → 5.4.0, past GHSA-rch3-xxjq-365j and GHSA-c24m-vphm-p22w (fixed in 5.1.2)
+  and GHSA-jwv7-rv4f-rff2 (fixed in 5.0.3).
+- swift-certificates 1.21.1 → 1.23.1, past GHSA-48h7-29r9-gqp4 and GHSA-jr8j-fgpq-6fx2.
+- swift-asn1 stays 1.7.4 (swift-certificates 1.23.1 requires 1.1.0 or later).
+- swift-crypto 5 is a major version: an app that also depends on swift-crypto must allow 5.4.0.
+  Its 5.0 release notes say the API matches CryptoKit from Xcode 27; this package's code needed
+  no change.
+
 ## 1.0.0
 
 First release as its own package.
