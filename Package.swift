@@ -19,7 +19,7 @@ let library: Target =
     ? .binaryTarget(name: "C2PAC", path: "build/C2PAC.xcframework")
     : .binaryTarget(
         name: "C2PAC",
-        url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.0/C2PAC.xcframework.zip",
+        url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.1/C2PAC.xcframework.zip",
         checksum: "7946f18a6c48f396fd102a944c997da1ec06a47e79a43fbc25b529cfdb74a693")
 
 let package = Package(
@@ -30,9 +30,9 @@ let package = Package(
     ],
     dependencies: [
         // The Swift wrapper's own dependencies, from Apple, pinned exactly.
-        .package(url: "https://github.com/apple/swift-certificates.git", exact: "1.21.1"),
+        .package(url: "https://github.com/apple/swift-certificates.git", exact: "1.23.1"),
         .package(url: "https://github.com/apple/swift-asn1.git", exact: "1.7.4"),
-        .package(url: "https://github.com/apple/swift-crypto.git", exact: "4.5.2"),
+        .package(url: "https://github.com/apple/swift-crypto.git", exact: "5.4.0"),
     ],
     targets: [
         library,

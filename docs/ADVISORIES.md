@@ -11,6 +11,10 @@ To report a vulnerability in c2pa-swift-offline itself, see [SECURITY.md](../SEC
 
 ## Fixed
 
+- Swift packages (release 1.0.1): swift-crypto 4.5.2 → 5.4.0 (GHSA-rch3-xxjq-365j,
+  GHSA-c24m-vphm-p22w, GHSA-jwv7-rv4f-rff2) and swift-certificates 1.21.1 → 1.23.1
+  (GHSA-48h7-29r9-gqp4, GHSA-jr8j-fgpq-6fx2). The fixed versions are those the advisories name.
+
 - c2pa-rs 0.92.9 and later (release 1.0.0 uses 0.92.10): RUSTSEC-2026-0620 in curve25519-dalek 4. c2pa-rs 0.92.4 moved
   to ed25519-dalek 3.0, which uses curve25519-dalek 5.1. Checked on 2026-12-21 with `cargo audit`
   on `Cargo.lock` regenerated in the patched 0.92.9 checkout, and `cargo tree -i` for `c2pa-c-ffi`

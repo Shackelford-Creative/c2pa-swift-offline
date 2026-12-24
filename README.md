@@ -53,7 +53,7 @@ In `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Shackelford-Creative/c2pa-swift-offline.git", exact: "1.0.0"),
+    .package(url: "https://github.com/Shackelford-Creative/c2pa-swift-offline.git", exact: "1.0.1"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "C2PA", package: "c2pa-swift-offline")]),
@@ -126,6 +126,7 @@ release title names the C2PA version it is built from, for example "1.0.0 (C2PA 
 
 | c2pa-swift-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
 |---|---|---|---|---|
+| 1.0.1 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 | 1.0.0 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 
 ## Bugs, feature requests and contributions
