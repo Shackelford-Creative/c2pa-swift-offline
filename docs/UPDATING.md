@@ -37,3 +37,8 @@ decides whether it ships sooner.
 
 To update only the Rust toolchain, change `rust/rust-toolchain.toml` and the version in
 `.github/workflows/build.yml`; the checksum changes.
+
+To update a Swift package (swift-certificates, swift-asn1 or swift-crypto), change its version in
+`Package.resolved` with `swift package update <name>`, test it, and put the version in
+`THIRD_PARTY.md`. Raise its lower bound in `Package.swift` to the new version when the update is
+past an advisory (ADVISORIES.md), so that no app can resolve the version with the advisory.

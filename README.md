@@ -53,7 +53,7 @@ In `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Shackelford-Creative/c2pa-swift-offline.git", exact: "1.0.1"),
+    .package(url: "https://github.com/Shackelford-Creative/c2pa-swift-offline.git", from: "1.0.2"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "C2PA", package: "c2pa-swift-offline")]),
@@ -62,6 +62,10 @@ targets: [
 
 SwiftPM downloads `C2PAC.xcframework.zip` from this repository's release and checks it against
 the SHA-256 checksum pinned in `Package.swift`.
+
+The package requires swift-certificates, swift-asn1 and swift-crypto by version ranges, so your
+app's other packages can share them. Only the versions in `Package.resolved` are tested here;
+commit your app's own `Package.resolved` to keep the versions you tested.
 
 ## Quick start: sign a JPEG on the device
 
@@ -126,6 +130,7 @@ release title names the C2PA version it is built from, for example "1.0.0 (C2PA 
 
 | c2pa-swift-offline | c2pa-rs | c2pa-swift | Rust | Minimum iOS |
 |---|---|---|---|---|
+| 1.0.2 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 | 1.0.1 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 | 1.0.0 | 0.92.10 | 0.1.0 | 1.99.1 | 26.0 |
 

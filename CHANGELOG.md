@@ -4,6 +4,21 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+## 1.0.2
+
+The package's version requirements only. The C2PA library, the Swift API and the signed files are
+unchanged.
+
+- swift-certificates, swift-asn1 and swift-crypto are required by version ranges (`from: "1.23.1"`,
+  `from: "1.7.4"` and `from: "5.4.0"`) instead of exact versions, so that an app's other packages
+  can share them. Apple's PackageDescription documentation advises against exact requirements in a
+  package that others depend on. Each lower bound is the version 1.0.1 pinned, past the advisories
+  in docs/ADVISORIES.md.
+- `Package.resolved` is committed with the tested versions (1.23.1, 1.7.4 and 5.4.0), and CI fails
+  when a build uses others. Newer versions inside the ranges are not tested by this repository.
+- `.spi.yml` tells the Swift Package Index to build the documentation for iOS. The package is not
+  listed there.
+
 ## 1.0.1
 
 Security release: the Swift package dependencies only. The C2PA library, the Swift API and the
