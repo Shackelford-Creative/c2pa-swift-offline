@@ -1,0 +1,7 @@
+# Swift Package Index configuration (https://github.com/SwiftPackageIndex/SPIManifest).
+# The package is for iOS and iPadOS only, so its documentation is built for iOS.
+version: 1
+builder:
+  configs:
+    - platform: ios
+      documentation_targets: [C2PA]

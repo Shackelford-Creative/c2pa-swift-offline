@@ -19,7 +19,7 @@ let library: Target =
     ? .binaryTarget(name: "C2PAC", path: "build/C2PAC.xcframework")
     : .binaryTarget(
         name: "C2PAC",
-        url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.1/C2PAC.xcframework.zip",
+        url: "https://github.com/Shackelford-Creative/c2pa-swift-offline/releases/download/1.0.2/C2PAC.xcframework.zip",
         checksum: "7946f18a6c48f396fd102a944c997da1ec06a47e79a43fbc25b529cfdb74a693")
 
 let package = Package(
@@ -29,10 +29,13 @@ let package = Package(
         .library(name: "C2PA", targets: ["C2PA"]),
     ],
     dependencies: [
-        // The Swift wrapper's own dependencies, from Apple, pinned exactly.
-        .package(url: "https://github.com/apple/swift-certificates.git", exact: "1.23.1"),
-        .package(url: "https://github.com/apple/swift-asn1.git", exact: "1.7.4"),
-        .package(url: "https://github.com/apple/swift-crypto.git", exact: "5.4.0"),
+        // The Swift wrapper's own dependencies, from Apple. Each is a range, so that an app's other
+        // packages can share them. Its lower bound is the tested version, past the advisories in
+        // docs/ADVISORIES.md; swift-certificates alone would allow swift-crypto from 4.0.0.
+        // Package.resolved pins the tested versions for this repository's own builds.
+        .package(url: "https://github.com/apple/swift-certificates.git", from: "1.23.1"),
+        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.7.4"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.4.0"),
     ],
     targets: [
         library,

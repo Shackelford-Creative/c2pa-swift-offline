@@ -70,6 +70,8 @@ jobs:
           retention-days: 7
       - name: Test the networking check
         run: scripts/test-check-no-networking.sh
+      - name: Test the check of the resolved Swift package versions
+        run: scripts/test-check-resolved-pins.sh
       - name: No networking code in the library
         run: |
           mkdir -p build && (cd build && unzip -q ../work/C2PAC.xcframework.zip)
@@ -122,6 +124,8 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData-link \
             CODE_SIGNING_ALLOWED=NO COPY_PHASE_STRIP=NO STRIP_INSTALLED_PRODUCT=NO DEPLOYMENT_POSTPROCESSING=NO
           scripts/check-no-networking.sh DerivedData-link/Build/Products/Release-iphoneos/LinkCheck
+      - name: The build used the tested Swift package versions (Package.resolved's pins are unchanged)
+        run: scripts/check-resolved-pins.sh
 
   # A second reader: c2patool, built from its own pinned release (with OpenSSL and without its
   # networking feature), reads the files the tests signed and must reach the same verdicts. It is
@@ -183,3 +187,5 @@ jobs:
           persist-credentials: false
       - name: Build the C2PA module against the published asset
         run: xcodebuild build -quiet -scheme C2PA -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+      - name: The build used the tested Swift package versions (Package.resolved's pins are unchanged)
+        run: scripts/check-resolved-pins.sh
